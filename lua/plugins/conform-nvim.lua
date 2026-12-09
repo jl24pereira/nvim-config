@@ -12,6 +12,9 @@ return {
                 -- java y json no tienen formateador propio: usan el del LSP (jdtls / jsonls)
             },
             formatters = {
+                prettier = {
+                    prepend_args = { "--single-quote" },
+                },
                 npm_groovy_lint = {
                     command = "npm-groovy-lint",
                     args = { "--format", "-" },
