@@ -4,7 +4,7 @@ return {
     dependencies = {
         'nvim-lua/plenary.nvim',
         'nvim-telescope/telescope-ui-select.nvim',
-        'ahmedkhalf/project.nvim',
+        'DrKJeff16/project.nvim',
         'nvim-telescope/telescope-file-browser.nvim',
     },
     config = function()
@@ -12,8 +12,8 @@ return {
         local fb_actions = telescope.extensions.file_browser.actions
 
         -- Configuración del Gestor de Proyectos
-        require("project_nvim").setup({
-            detection_methods = { "lsp", "pattern" },
+        require("project").setup({
+            lsp = { enabled = true }, -- primero el LSP; si no hay, usa patterns
             patterns = {
                 "settings.gradle",
                 "settings.gradle.kts",
@@ -21,7 +21,6 @@ return {
                 "mvnw",
                 "gradlew",
                 "pom.xml",
-                -- "build.gradle"
             },
         })
 
