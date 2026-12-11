@@ -51,9 +51,45 @@ return {
                     validate = true,
                     schemaStore = { enable = false, url = "" },
                     schemas = require("schemastore").yaml.schemas(),
+                    -- Funciones intrínsecas de CloudFormation (!Ref, !Sub, ...)
+                    customTags = {
+                        "!Ref", "!Condition", "!GetAZs", "!ImportValue", "!ImportValue mapping",
+                        "!Base64", "!Base64 mapping", "!Sub", "!Sub sequence", "!Sub mapping",
+                        "!GetAtt", "!GetAtt sequence", "!Join sequence", "!Select sequence",
+                        "!Split sequence", "!FindInMap sequence", "!Cidr sequence",
+                        "!If sequence", "!Equals sequence", "!And sequence", "!Or sequence",
+                        "!Not sequence", "!Transform mapping",
+                    },
                 },
             },
         })
+
+
+        -- CloudFormation: el servidor oficial de AWS (no está en Mason, se instala con npm).
+        -- Solo se conecta a YAML/JSON que de verdad son templates (ver lua/core/cfn.lua).
+        vim.lsp.config("cfn_lsp", {
+            cmd = { "cloudformation-languageserver", "--stdio" },
+            filetypes = { "yaml", "json" },
+            root_dir = function(bufnr, on_dir)
+                if require("core.cfn").es_template(bufnr) then
+                    on_dir(vim.fs.root(bufnr, { ".git" }) or vim.fn.getcwd())
+                end
+            end,
+            init_options = {
+                aws = {
+                    clientInfo = {
+                        extension = {
+                            name = "neovim",
+                            version = vim.version().major .. "." .. vim.version().minor,
+                        },
+                    },
+                    telemetryEnabled = false,
+                },
+            },
+        })
+        if vim.fn.executable("cloudformation-languageserver") == 1 then
+            vim.lsp.enable("cfn_lsp")
+        end
 
         vim.lsp.config("jsonls", {
             settings = {
@@ -100,6 +136,7 @@ return {
                 "vscode-spring-boot-tools",
                 -- Linters y formateadores
                 "hadolint",
+                "cfn-lint",
                 "markdownlint-cli2",
                 "markdown-toc",
                 "npm-groovy-lint",

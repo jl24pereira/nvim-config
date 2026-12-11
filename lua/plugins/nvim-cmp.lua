@@ -11,6 +11,8 @@ return {
         local cmp = require("cmp")
         local luasnip = require("luasnip")
         local lspkind = require('lspkind')
+        -- Snippets de CloudFormation solo en templates (ver lua/core/cfn.lua)
+        require("core.cfn").setup_snippets()
 
         require("luasnip.loaders.from_lua").lazy_load({
             paths = { vim.fn.stdpath("config") .. "/lua/plugins/snippets" }
